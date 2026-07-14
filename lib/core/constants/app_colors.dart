@@ -9,5 +9,5 @@ class AppColors {
   static const Color black = Colors.black;
   static const Color yellow = Colors.yellow;
   static const Color green = Colors.green;
-
+  static const Color amber = Colors.amber;
 }
