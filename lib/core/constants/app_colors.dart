@@ -6,4 +6,5 @@ class AppColors {
   static const Color textGrey = Colors.grey;
   static const Color textWhite = Colors.white;
   static const Color btnColorTeal = Colors.teal;
+  static const Color black = Colors.black;
 }
