@@ -1,0 +1,9 @@
+import 'dart:ui';
+import 'package:flutter/material.dart';
+
+class AppColors {
+  static const Color primary = Colors.red;
+  static const Color textGrey = Colors.grey;
+  static const Color textWhite = Colors.white;
+  static const Color btnColorTeal = Colors.teal;
+}
