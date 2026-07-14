@@ -289,53 +289,51 @@ class _HomeScreenState extends State<HomeScreen> {
                           color: AppColors.primary,
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: Flexible(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Hero(
-                                tag: heroTag,
-                                child: ClipRRect(
-                                  borderRadius: const BorderRadius.vertical(
-                                    top: Radius.circular(14),
-                                  ),
-                                  child: Image.asset(
-                                    currentImage,
-                                    height: heightPixel * 0.5,
-                                    width: widthPixel * 1.3,
-                                    fit: BoxFit.cover,
-                                  ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Hero(
+                              tag: heroTag,
+                              child: ClipRRect(
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(14),
+                                ),
+                                child: Image.asset(
+                                  currentImage,
+                                  height: heightPixel * 0.5,
+                                  width: widthPixel * 1.3,
+                                  fit: BoxFit.cover,
                                 ),
                               ),
-                              Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: widthPixel * 0.02,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    CustomText1(
-                                      text: AppStrings.title,
-                                      fontSize: AppSizes.text14,
-                                    ),
-                                    CustomText1(
-                                      text: currentName,
-                                      fontSize: AppSizes.text14,
-                                    ),
-                                    const SizedBox(height: 2),
-                                    CustomText1(
-                                      text: AppStrings.title,
-                                      fontSize: AppSizes.text14,
-                                    ),
-                                    CustomText1(
-                                      text: currentDes,
-                                      fontSize: AppSizes.text14,
-                                    ),
-                                  ],
-                                ),
+                            ),
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: widthPixel * 0.02,
                               ),
-                            ],
-                          ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  CustomText1(
+                                    text: AppStrings.title,
+                                    fontSize: AppSizes.text14,
+                                  ),
+                                  CustomText1(
+                                    text: currentName,
+                                    fontSize: AppSizes.text14,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  CustomText1(
+                                    text: AppStrings.title,
+                                    fontSize: AppSizes.text14,
+                                  ),
+                                  CustomText1(
+                                    text: currentDes,
+                                    fontSize: AppSizes.text14,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
