@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:practices_app/core/constants/app_strings.dart';
 
+import '../../core/constants/app_colors.dart';
 import '../onboarding/view/onboarding_screen_one.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -16,6 +17,8 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.textWhite.withValues(alpha: 0.4),
+
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

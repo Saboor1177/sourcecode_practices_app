@@ -1,16 +1,12 @@
-import 'package:get/get.dart';
-import 'package:get/get_state_manager/get_state_manager.dart';
+class FavController {
+  List<String> fruits = ["orange", "apple", "banana"];
+  List<String> favFruits = [];
 
-class FavController extends GetxController {
-
-  List<String> fruits = ["orange", "apple", "banana"].obs;
-  RxList favFruits = [].obs;
-
-  addToFavouvite(String value){
+  void addToFavouvite(String value) {
     favFruits.add(value);
   }
-  removeFromFavouvite(String value){
+
+  void removeFromFavouvite(String value) {
     favFruits.remove(value);
   }
-
 }

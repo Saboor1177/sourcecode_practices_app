@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'features/home/view/home_screen.dart';
+import 'feature/view/user_view.dart';
+import 'features/home/view/main_screen.dart';
 import 'features/splash screen/splash_screen.dart';
 
 void main() {
@@ -14,12 +15,11 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       initialRoute: '/splash',
-
       routes: {
         '/splash': (context) => const SplashScreen(),
-        '/home': (context) => const HomeScreen(),
+        '/home': (context) => const UserView(),
       },
-home: HomeScreen(),
+      home: const UserView(),
     );
   }
 }

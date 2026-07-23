@@ -1,434 +1,283 @@
 import 'package:flutter/material.dart';
-import 'package:practices_app/core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/widgets/custom_text.dart';
 import '../../items detail/view/items_detail_screen.dart';
+import '../controller/product_controller.dart';
+import '../model/product_model.dart';
+import '../service/product_service.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final Function(ProductModel) onAddToCart;
+  const HomeScreen({super.key, required this.onAddToCart});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final List<String> name = ["ali", 'khan', 'hamza', "abdul"];
-  final List<String> des = [
-    "i am ali from rawalpindi",
-    'i am khan from islamabad',
-    'i am hamza from peshawar',
-    "i am abdul from lahore",
-  ];
-  final List<String> image = [
-   AppAssets.classic,
-   AppAssets.cottonShirt,
-   AppAssets.faux,
-   AppAssets.gold,
-   AppAssets.slimFit,
-   AppAssets.slimGold,
-  ];
+  final   ProductController controller = ProductController();
+  // ProductService service = ProductService();
+  List<ProductModel> products = [];
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchData();
+  }
+
+  Future<void> fetchData() async {
+    try {
+      final fetchedProducts = await controller.getProducts();
+      if (mounted) {
+        setState(() {
+          products = fetchedProducts;
+          isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+      debugPrint("Error fetching products: $e");
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    late final mediaQuery = MediaQuery.of(context).size;
-
-    late final widthPixel = mediaQuery.width < 600
-        ? 220
-        : mediaQuery.width < 1200
-        ? 240
-        : 300;
-    late final double heightPixel = mediaQuery.height < 600
-        ? 180
-        : mediaQuery.height < 1400
-        ? 260
-        : 350;
-
-    late final counter = mediaQuery.width < 600
-        ? 2
-        : mediaQuery.width < 900
-        ? 3
-        : 5;
+    final size = MediaQuery.of(context).size;
+    final isSmallScreen = size.width < 600;
 
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: AppColors.textGrey,
-        title: Center(
-          child: RichText(
-            text: const TextSpan(
-              style: TextStyle(fontWeight: FontWeight.bold),
-              children: [
-                TextSpan(
-                  text: "Source ",
-                  style: TextStyle(fontSize: AppSizes.text40, color: AppColors.primary),
-                ),
-                TextSpan(
-                  text: "Code",
-                  style: TextStyle(fontSize: AppSizes.text30, color: AppColors.textWhite),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-      body: SingleChildScrollView(
-        scrollDirection: Axis.vertical,
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: heightPixel * 0.01),
-          child: Column(
-            children: [
-              RichText(
-                text: const TextSpan(
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                  children: [
-                    TextSpan(
-                      text: "Hello ",
-                      style: TextStyle(fontSize: AppSizes.text30, color: AppColors.primary),
-                    ),
-                    TextSpan(
-                      text: "Saboor",
-                      style: TextStyle(fontSize: AppSizes.text35, color: AppColors.textGrey),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: heightPixel * 0.01),
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: mediaQuery.height * 0.01,
-                  horizontal: widthPixel * 0.02,
-                ),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Text(
-                     AppStrings.course,
-                      style: TextStyle(fontSize: AppSizes.text35, color: AppColors.textGrey),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 5),
-
-              const Text(
-                "ListView.Builder",
-                style: TextStyle(fontSize: AppSizes.text20, color: AppColors.primary),
-              ),
-              ListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: 4,
-                itemBuilder: (BuildContext context, int index) {
-                  String currentImage = image[index % image.length];
-                  String currentName = name[index % name.length];
-                  String currentDes = des[index % des.length];
-                  String heroTag = "list_$index";
-
-                  return Padding(
-                    padding: const EdgeInsets.only(left: 15, bottom: 20),
-                    child: Row(
+      backgroundColor: Colors.grey.withValues(alpha: 0.23),
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : products.isEmpty
+              ? const Center(child: Text("No products found"))
+              : RefreshIndicator(
+                  onRefresh: fetchData,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        InkWell(
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) {
-                                  return ItemsScreen(
-                                    image: currentImage,
-                                    des: currentDes,
-                                    name: currentName,
-                                    heroTag: heroTag,
-                                  );
-                                },
-                              ),
-                            );
-                          },
-                          child: Container(
-                            margin: EdgeInsets.symmetric(
-                              horizontal: heightPixel * 0.01,
-                              vertical: widthPixel * 0.01,
-                            ),
-                            height: heightPixel * 0.85,
-                            width: widthPixel * 0.7,
-                            decoration: BoxDecoration(
-                              color: AppColors.primary,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Hero(
-                                  tag: heroTag,
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(10),
-                                    child: Image.asset(
-                                      currentImage,
-                                      height: heightPixel * 0.3,
-                                      width: double.infinity,
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 5),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                  ),
-                                  child: CustomText1(
-                                    text: AppStrings.title,
-                                    fontSize: AppSizes.text14,
-                                  ),
-
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                  ),
-                                  child: CustomText1(
-                                    text: currentName,
-                                    fontSize: AppSizes.text14,
-                                  ),
-                                ),
-                                const SizedBox(height: 5),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                  ),
-                                  child:CustomText1(
-                                    text: AppStrings.description,
-                                    fontSize: AppSizes.text14,
-                                  ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                  ),
-                                  child: CustomText1(
-                                    text: currentDes,
-                                    fontSize: AppSizes.text14,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-
                         Container(
-                          margin: EdgeInsets.symmetric(
-                            horizontal: heightPixel * 0.05,
-                            vertical: widthPixel * 0.05,
+                          width: double.infinity,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: size.width * 0.01,
                           ),
-                          height: heightPixel * 0.85,
-                          width: widthPixel * 0.9,
-                          decoration: BoxDecoration(
-                            color: AppColors.textGrey,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(14),
-                            child: Image.asset(
-                              'assets/images/cotton_t_shirt.jpeg',
-                              height: heightPixel * 0.4,
-                              width: double.infinity,
-                              fit: BoxFit.cover,
+                          decoration: const BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.only(
+                              bottomLeft: Radius.circular(30),
+                              bottomRight: Radius.circular(30),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-
-              const Text(
-                "Grid.Builder",
-                style: TextStyle(fontSize: AppSizes.text20, color: AppColors.primary),
-              ),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: image.length,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: counter,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
-                  childAspectRatio: 0.7,
-                ),
-                itemBuilder: (BuildContext context, int index) {
-                  String currentImage = image[index % image.length];
-                  String currentName = name[index % name.length];
-                  String currentDes = des[index % des.length];
-                  String heroTag = "grid_$index";
-
-                  return InkWell(
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) {
-                            return ItemsScreen(
-                              image: currentImage,
-                              des: currentDes,
-                              name: currentName,
-                              heroTag: heroTag,
-                            );
-                          },
-                        ),
-                      );
-                    },
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: widthPixel * 0.02,
-                        vertical: heightPixel * 0.02,
-                      ),
-                      child: Container(
-                        height: heightPixel * 0.85,
-                        width: widthPixel * 0.7,
-                        decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Flexible(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Hero(
-                                tag: heroTag,
-                                child: ClipRRect(
-                                  borderRadius: const BorderRadius.vertical(
-                                    top: Radius.circular(14),
-                                  ),
-                                  child: Image.asset(
-                                    currentImage,
-                                    height: heightPixel * 0.5,
-                                    width: widthPixel * 1.3,
-                                    fit: BoxFit.cover,
-                                  ),
+                              const Text(
+                                "Welcome, Saboor",
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 16,
                                 ),
                               ),
-                              Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: widthPixel * 0.02,
+                              SizedBox(height: size.width * 0.02),
+                              const Text(
+                                "Find Your Best Style",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              SizedBox(height: size.height * 0.02),
+                            ],
+                          ),
+                        ),
+
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: size.width * 0.03,
+                            vertical: size.width * 0.02,
+                          ),
+                          child: Text(
+                            "Featured Product",
+                            style: TextStyle(
+                              fontSize: AppSizes.text25,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: size.width * 0.035,
+                          ),
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: isSmallScreen ? 2 : 3,
+                            childAspectRatio: 0.7,
+                            crossAxisSpacing: 16,
+                            mainAxisSpacing: 16,
+                          ),
+                          itemCount: products.length,
+                          itemBuilder: (context, index) {
+                            final product = products[index];
+                            return InkWell(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => ItemsScreen(
+                                      image: product.image ?? "",
+                                      price: product.price.toString(),
+                                      name: product.title ?? "",
+                                      des: product.description ?? "",
+                                      heroTag: product.id.toString(),
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: AppColors.textWhite.withValues(alpha: 0.8),
+                                  borderRadius: BorderRadius.circular(15),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.05),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 5),
+                                    ),
+                                  ],
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    CustomText1(
-                                      text: AppStrings.title,
-                                      fontSize: AppSizes.text14,
+                                    Expanded(
+                                      flex: 3,
+                                      child: Stack(
+                                        children: [
+                                          Container(
+                                            width: double.infinity,
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: size.width * 0.022,
+                                              vertical: size.height * 0.022,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Colors.grey[50],
+                                              borderRadius:
+                                                  const BorderRadius.vertical(
+                                                    top: Radius.circular(15),
+                                                  ),
+                                            ),
+                                            child: Hero(
+                                              tag: product.id.toString(),
+                                              child: Image.network(
+                                                product.image ?? "",
+                                                fit: BoxFit.contain,
+                                                errorBuilder:
+                                                    (context, error, stackTrace) =>
+                                                        const Icon(
+                                                          Icons.error,
+                                                          color: Colors.red,
+                                                        ),
+                                              ),
+                                            ),
+                                          ),
+                                          Positioned(
+                                            top: 10,
+                                            right: 10,
+                                            child: CircleAvatar(
+                                              radius: 14,
+                                              backgroundColor: Colors.white
+                                                  .withOpacity(0.9),
+                                              child: const Icon(
+                                                Icons.favorite_border,
+                                                size: 16,
+                                                color: Colors.grey,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                    CustomText1(
-                                      text: currentName,
-                                      fontSize: AppSizes.text14,
-                                    ),
-                                    const SizedBox(height: 2),
-                                    CustomText1(
-                                      text: AppStrings.title,
-                                      fontSize: AppSizes.text14,
-                                    ),
-                                    CustomText1(
-                                      text: currentDes,
-                                      fontSize: AppSizes.text14,
+                                    Expanded(
+                                      flex: 2,
+                                      child: Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: size.width * 0.016,
+                                          vertical: size.height * 0.016,
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              product.title ?? "",
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                            const Spacer(),
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text(
+                                                  "\$${product.price ?? " "}",
+                                                  style: const TextStyle(
+                                                    color: AppColors.primary,
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 16,
+                                                  ),
+                                                ),
+                                                InkWell(
+                                                  onTap: () {
+                                                    widget.onAddToCart(product);
+                                                  },
+                                                  child: Container(
+                                                    padding: EdgeInsets.symmetric(
+                                                      horizontal: size.width * 0.01,
+                                                      vertical: size.height * 0.006,
+                                                    ),
+                                                    decoration: BoxDecoration(
+                                                      color: AppColors.primary,
+                                                      borderRadius:
+                                                          BorderRadius.circular(8),
+                                                    ),
+                                                    child: const Icon(
+                                                      Icons.add,
+                                                      color: Colors.white,
+                                                      size: 16,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),
                               ),
-                            ],
-                          ),
+                            );
+                          },
                         ),
-                      ),
+                        const SizedBox(height: 20),
+                      ],
                     ),
-                  );
-                },
-              ),
-              // SizedBox(height: mediaQuery.height * 0.01),
-            ],
-          ),
-        ),
-      ),
+
+                  ),
+
+                ),
     );
   }
 }
-
-// Row(
-//   children: [
-//     Container(
-//       margin: EdgeInsets.symmetric(
-//         horizontal: mediaQuery.height * 0.01,
-//       ),
-//       height: mediaQuery.height * 0.21,
-//       width: mediaQuery.height * 0.21,
-//       decoration: BoxDecoration(
-//         color: Colors.grey,
-//         borderRadius: BorderRadius.circular(14),
-//       ),
-//       child: Image.asset(
-//         'assets/images/faux_leather_moto.jpeg',
-//         fit: BoxFit.cover,
-//       ),
-//     ),
-//     Container(
-//       height: mediaQuery.height * 0.21,
-//       width: mediaQuery.height * 0.21,
-//       decoration: BoxDecoration(
-//         color: Colors.grey,
-//         borderRadius: BorderRadius.circular(14),
-//       ),
-//       child: Image.asset(
-//         'assets/images/white_gold_promise_ring.jpeg',
-//         fit: BoxFit.cover,
-//       ),
-//     ),
-//   ],
-// ),
-// SizedBox(height: mediaQuery.height * 0.01),
-// SingleChildScrollView(
-//   scrollDirection: Axis.horizontal,
-//   child: Row(
-//     children: [
-//       Container(
-//         margin: EdgeInsets.symmetric(
-//           vertical: mediaQuery.width * 0.02,
-//           horizontal: mediaQuery.height * 0.01,
-//         ),
-//         height: mediaQuery.height * 0.21,
-//         width: mediaQuery.height * 0.21,
-//         decoration: BoxDecoration(
-//           color: Colors.grey,
-//           borderRadius: BorderRadius.circular(14),
-//         ),
-//         child: Image.asset(
-//           'assets/images/faux_leather_moto.jpeg',
-//           fit: BoxFit.cover,
-//         ),
-//       ),
-//       SizedBox(width: mediaQuery.width * 0.1),
-//       Container(
-//         height: mediaQuery.height * 0.21,
-//         width: mediaQuery.height * 0.21,
-//         decoration: BoxDecoration(
-//           color: Colors.grey,
-//           borderRadius: BorderRadius.circular(14),
-//         ),
-//         child: Image.asset(
-//           'assets/images/faux_leather_moto.jpeg',
-//           fit: BoxFit.cover,
-//         ),
-//       ),
-//       SizedBox(width: mediaQuery.width * 0.1),
-//       Container(
-//         height: mediaQuery.height * 0.21,
-//         width: mediaQuery.height * 0.21,
-//         decoration: BoxDecoration(
-//           color: Colors.grey,
-//           borderRadius: BorderRadius.circular(14),
-//         ),
-//         child: Image.asset(
-//           'assets/images/faux_leather_moto.jpeg',
-//           fit: BoxFit.cover,
-//         ),
-//       ),
-//     ],
-//   ),
-// ),
