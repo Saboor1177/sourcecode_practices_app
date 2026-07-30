@@ -1,22 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:practices_app/core/constants/app_sizes.dart';
+import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../core/widgets/custom_text.dart';
+import '../../../../core/widgets/custom_text.dart';
+import '../../home/model/product_model.dart';
 
 class ItemsScreen extends StatefulWidget {
-  final String image;
-  final String des;
-  final String name;
-  final String heroTag;
-  final String price;
+  final ProductModel product;
+  final Function(ProductModel) onAddToCart;
 
   const ItemsScreen({
     super.key,
-    required this.image,
-    required this.des,
-    required this.name,
-    required this.heroTag,
-    required this.price,
+    required this.product,
+    required this.onAddToCart,
   });
 
   @override
@@ -54,9 +49,9 @@ class _ItemsScreenState extends State<ItemsScreen> {
                 height: size.height * 0.4,
                 padding: const EdgeInsets.all(20),
                 child: Hero(
-                  tag: widget.heroTag,
+                  tag: widget.product.id.toString(),
                   child: Image.network(
-                    widget.image,
+                    widget.product.image ?? "",
                     fit: BoxFit.contain,
                     errorBuilder: (context, error, stackTrace) =>
                         const Icon(Icons.error),
@@ -92,12 +87,12 @@ class _ItemsScreenState extends State<ItemsScreen> {
                         ),
                       ),
                       Row(
-                        children: const [
-                          Icon(Icons.star, color: Colors.amber, size: 20),
-                          SizedBox(width: 4),
+                        children: [
+                          const Icon(Icons.star, color: Colors.amber, size: 20),
+                          const SizedBox(width: 4),
                           Text(
-                            "4.8",
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                            widget.product.rating?.rate?.toString() ?? "4.8",
+                            style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
@@ -105,7 +100,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    widget.name,
+                    widget.product.title ?? "",
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -119,7 +114,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    widget.des,
+                    widget.product.description ?? "",
                     style: TextStyle(
                       fontSize: 15,
                       color: Colors.grey[700],
@@ -141,14 +136,11 @@ class _ItemsScreenState extends State<ItemsScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.only(
-            // topRight: Radius.circular(size.width * 0.1),
             topLeft: Radius.circular(size.width * 0.06),
           ),
-
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.02),
-              // blurRadius: 10,
               offset: const Offset(0, -5),
             ),
           ],
@@ -160,10 +152,10 @@ class _ItemsScreenState extends State<ItemsScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("Price", style: TextStyle(color: Colors.grey)),
+                  const Text("Price", style: TextStyle(color: Colors.grey)),
                   Text(
-                    widget.price,
-                    style: TextStyle(
+                    "\$${widget.product.price}",
+                    style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
                       color: AppColors.primary,
@@ -172,18 +164,20 @@ class _ItemsScreenState extends State<ItemsScreen> {
                 ],
               ),
             ),
-            SizedBox(width: size.width * 0.2),
+            const SizedBox(width: 16),
             Expanded(
               child: ElevatedButton(
-                onPressed: () {},
+                onPressed: () {
+                  widget.onAddToCart(widget.product);
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.green,
-                  padding: EdgeInsets.symmetric(vertical: size.height * 0.028),
+                  padding: EdgeInsets.symmetric(vertical: size.height * 0.02),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
                   ),
                 ),
-                child: CustomText1(
+                child: const CustomText1(
                   text: "Add to Cart",
                   fontSize: AppSizes.text16,
                 ),

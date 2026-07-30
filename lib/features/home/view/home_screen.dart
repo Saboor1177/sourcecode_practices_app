@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_sizes.dart';
+import '../../../../core/storage/storage_service.dart';
 import '../../items detail/view/items_detail_screen.dart';
 import '../controller/product_controller.dart';
 import '../model/product_model.dart';
@@ -15,16 +16,29 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final   ProductController controller = ProductController();
-  // ProductService service = ProductService();
+  final ProductController controller = ProductController();
   List<ProductModel> products = [];
   bool isLoading = true;
+  // String userName = "User";
+  // int userAge = 0;
 
   @override
   void initState() {
     super.initState();
     fetchData();
+    // _loadUserData();
   }
+
+  // Future<void> _loadUserData() async {
+  //   final userData = await StorageService.getUserFromSharedPrefs();
+  //
+  //   if (mounted) {
+  //     setState(() {
+  //       if (userData['name'] != null) userName = userData['name'];
+  //       if (userData['age'] != null) userAge = userData['age'];
+  //     });
+  //   }
+  // }
 
   Future<void> fetchData() async {
     try {
@@ -77,14 +91,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                "Welcome, Saboor",
-                                style: TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 16,
-                                ),
-                              ),
-                              SizedBox(height: size.width * 0.02),
+                              // Text(
+                              //   "Hello, $userName (Age: $userAge)",
+                              //   style: const TextStyle(
+                              //     color: Colors.white70,
+                              //     fontSize: 16,
+                              //   ),
+                              // ),
+                              // SizedBox(height: size.width * 0.02),
                               const Text(
                                 "Find Your Best Style",
                                 style: TextStyle(
@@ -133,11 +147,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) => ItemsScreen(
-                                      image: product.image ?? "",
-                                      price: product.price.toString(),
-                                      name: product.title ?? "",
-                                      des: product.description ?? "",
-                                      heroTag: product.id.toString(),
+                                      product: product,
+                                      onAddToCart: widget.onAddToCart,
                                     ),
                                   ),
                                 );

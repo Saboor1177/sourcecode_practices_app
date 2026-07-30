@@ -65,7 +65,7 @@ class _OneOnboardingScreenState extends State<OneOnboardingScreen> {
               onPressed: () {
                 Navigator.of(
                   context,
-                ).pushNamedAndRemoveUntil('/home', (route) => false);
+                ).pushNamedAndRemoveUntil('/login', (route) => false);
               },
               child: const Text("SKIP", style: TextStyle(color: Colors.white)),
             ),
@@ -175,7 +175,7 @@ class _OneOnboardingScreenState extends State<OneOnboardingScreen> {
                         } else {
                           Navigator.of(
                             context,
-                          ).pushNamedAndRemoveUntil('/home', (route) => false);
+                          ).pushNamedAndRemoveUntil('/login', (route) => false);
                         }
                       },
                       style: ElevatedButton.styleFrom(
